@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "providers": {
+    "model-radar": {
+      "name": "Model Radar local router",
+      "env": ["LITELLM_MASTER_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:4000/v1"
+      },
+      "models": {
+        "radar-auto": {
+          "name": "Free model failover",
+          "capabilities": {
+            "tools": true,
+            "input": ["text"],
+            "output": ["text"]
+          },
+          "limit": {
+            "context": 960000,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

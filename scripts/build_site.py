@@ -5,7 +5,7 @@ Scoring is transparent and dated. AA benchmark evidence comes from the dated
 snapshot CSVs; catalog quality (context, tool calls, access class) refreshes
 with each tracker run, so the best free pick updates daily.
 """
-import argparse, csv, datetime as dt, json, math, pathlib, re
+import argparse, csv, datetime as dt, json, math, pathlib, re, shutil
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 AA_AS_OF='2026-11-11'
 WEIGHTS={'evidence':0.35,'access':0.20,'context':0.20,'tools':0.15,'visibility':0.10}
@@ -180,6 +180,9 @@ def main():
         ],
     }
     (out/'data'/'t3-models.json').write_text(json.dumps(t3_payload, indent=2)+'\n', encoding='utf-8')
+    # Publish only the example files, never a user's local router configuration.
+    for template in ('litellm.yaml', 'opencode.example.json'):
+        shutil.copyfile(ROOT / 'router' / template, out / 'data' / template)
     print(f"Built {out/'data'/'dashboard.json'} with {len(models)} catalog entries")
     print(f"Built T3 Code shortlist with {len(t3_models)} provider-listed candidates")
 if __name__=='__main__': main()

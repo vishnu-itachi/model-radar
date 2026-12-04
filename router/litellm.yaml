@@ -1,0 +1,36 @@
+model_list:
+  - model_name: radar-auto
+    litellm_params:
+      model: openai/recursive/flint-v1.1:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_API_KEY
+    model_info:
+      max_input_tokens: 250000
+  - model_name: radar-long
+    litellm_params:
+      model: openai/nvidia/nemotron-3.5-super-vl:free
+      api_base: https://openrouter.ai/api/v1
+      api_key: os.environ/OPENROUTER_API_KEY
+    model_info:
+      max_input_tokens: 960000
+  - model_name: radar-independent
+    litellm_params:
+      model: openai/openai/gpt-oss-120b
+      api_base: https://api.groq.com/openai/v1
+      api_key: os.environ/GROQ_API_KEY
+    model_info:
+      max_input_tokens: 120000
+
+router_settings:
+  num_retries: 0
+  max_fallbacks: 2
+  enable_pre_call_checks: true
+  enable_mid_stream_fallback_continuation: false
+  fallbacks:
+    - radar-auto: [radar-independent]
+    - radar-long: [radar-independent]
+  context_window_fallbacks:
+    - radar-auto: [radar-long]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

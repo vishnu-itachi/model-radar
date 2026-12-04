@@ -15,6 +15,8 @@ The shortlist uses the providers' own public catalogs, not historical aliases fr
 
 See the [T3 Code OpenCode guide](https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md), [OpenCode free-model terms](https://opencode.ai/docs/console/models/#free-models), and [OpenRouter limits](https://openrouter.ai/docs/api_reference/limits).
 
+For other providers and downloadable router configs, open the [provider guide on Model Radar](https://vishnu-itachi.github.io/model-radar/providers.html). The [T3 Code and ACP provider research](research/t3-provider-routes-2026-12-04.md) separates free quotas, trials, paid plans, and local models. The [router README](router/README.md) covers automatic failover when a request hits a quota or context limit.
+
 ## Run locally
 
 Only Python 3 is required to build and serve the static site.

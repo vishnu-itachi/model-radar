@@ -1,5 +1,7 @@
 # Model selection research — 2026-11-11
 
+For newer provider access and ACP details, see the [December 4 T3 Code provider research](t3-provider-routes-2026-12-04.md). The benchmark results below are a November snapshot.
+
 ## What “best” means
 
 Choose by the work to be done, then test the actual provider route and harness. A benchmark rank is a starting signal, not proof that the free endpoint will perform identically. The AA v5.0.1 Intelligence Index includes knowledge work, coding, science, and general reasoning at 25% each. Its coding slice is 15% FrontierCode-AA 2.0 and 10% Terminal-Bench 4.0. This means the raw coding-only blend in `rank_domains.py` uses 60/40 among those two coding scores, while overall Intelligence is not a coding score. [AA v5 methodology](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5/)

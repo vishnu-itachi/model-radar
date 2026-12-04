@@ -19,7 +19,7 @@
       <a class="brand" href="./" aria-current="page"><span class="brand-mark" aria-hidden="true"></span>Model Radar</a>
       <nav aria-label="Main">
         <a href="#models">Models</a>
-        <a href="#setup">Setup</a>
+        <a href="./providers.html">Providers</a>
         <a class="nav-catalog" href="./catalog.html">Full catalog</a>
       </nav>
     </div>
@@ -116,7 +116,7 @@
     <section class="setup" id="setup" aria-labelledby="setup-title">
       <div class="setup-intro">
         <h2 id="setup-title">Set up T3 Code</h2>
-        <p>Both routes use T3 Code’s built-in OpenCode provider.</p>
+        <p>The live shortlist uses T3 Code’s built-in OpenCode provider.</p>
         <a href="https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md">Read the T3 Code guide</a>
       </div>
       <div class="setup-routes">
@@ -131,6 +131,20 @@
           <a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter free-tier limits</a>
         </article>
         <p class="setup-tip">Don’t see the model? Refresh the provider status and compare the ID with <code>opencode models</code>.</p>
+      </div>
+    </section>
+
+    <section class="guide-links" aria-labelledby="guide-links-title">
+      <h2 id="guide-links-title">Other ways to use T3 Code</h2>
+      <div>
+        <article>
+          <h3><a href="./providers.html#agents">Connect another provider</a></h3>
+          <p>Compare Antigravity, Kiro, Copilot over ACP, and other routes by setup and free allowance.</p>
+        </article>
+        <article>
+          <h3><a href="./providers.html#router">Set up automatic failover</a></h3>
+          <p>Get the local router configs to switch models when OpenRouter hits a quota or a prompt exceeds the context window.</p>
+        </article>
       </div>
     </section>
   </main>

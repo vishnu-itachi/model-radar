@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f1edfc">
+  <meta name="description" content="Connect more coding agents and free-tier models to T3 Code, or set up a local model failover router.">
+  <title>Providers and failover for T3 Code — Model Radar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./radar.css">
+</head>
+<body>
+  <a class="skip-link" href="#guide">Skip to provider guide</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Model Radar</a>
+      <nav aria-label="Main">
+        <a href="./#models">Models</a>
+        <a href="./providers.html" aria-current="page">Providers</a>
+        <a class="nav-catalog" href="./catalog.html">Full catalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap guide" id="guide" tabindex="-1">
+    <div class="guide-header">
+      <div>
+        <h1>Providers and failover<br>for T3 Code</h1>
+        <p class="intro">Try a different coding agent, add a model API to OpenCode, or let a local router switch models for you.</p>
+      </div>
+      <nav class="guide-jumps" aria-label="On this page">
+        <a href="#agents">Built-in and ACP agents</a>
+        <a href="#model-apis">Model APIs and Ollama</a>
+        <a href="#router">Local failover router</a>
+      </nav>
+    </div>
+
+    <section class="guide-section" id="agents" aria-labelledby="agents-title">
+      <div class="section-heading">
+        <h2 id="agents-title">Built-in and ACP agents</h2>
+        <p class="count">Research checked <time datetime="2026-12-04">Dec 4, 2026</time></p>
+      </div>
+      <p class="guide-summary">Start with a built-in provider when T3 Code offers one. For another agent, use the <a href="https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-acp.md">ACP Registry or a local ACP command</a> under <strong>Settings → Providers → Add provider → Show more</strong>. Add each command argument on its own row.</p>
+
+      <div class="guide-list">
+        <article class="guide-entry">
+          <div class="entry-name">
+            <h3>Google Antigravity</h3>
+            <p>Gemini 4 Hydrogen</p>
+          </div>
+          <p><strong>Free weekly allowance.</strong> Enable Antigravity in T3 Code, install its managed runtime, and sign in with your Google account. Hydrogen is the free default; availability depends on the account.</p>
+          <a href="https://antigravity.google/docs/models">Model access</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name">
+            <h3>AWS Kiro</h3>
+            <p>Auto or Claude Sonnet 4.5</p>
+          </div>
+          <p><strong>50 credits per month on Free.</strong> Install the Kiro CLI on the T3 Code host, run <code>kiro-cli login</code>, and enable the built-in Kiro provider. Use its model picker to confirm access.</p>
+          <a href="https://kiro.dev/docs/billing/">Kiro billing</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name">
+            <h3>GitHub Copilot</h3>
+            <p>Auto model selection on Free</p>
+          </div>
+          <p><strong>Limited monthly AI credits.</strong> Add GitHub Copilot from the ACP Registry or use <code>copilot --acp --stdio</code> and sign in. The free account doesn’t let you pick a named model.</p>
+          <a href="https://docs.github.com/en/copilot/get-started/plans">Copilot plans</a>
+        </article>
+      </div>
+
+      <details class="guide-disclosure">
+        <summary>More ACP agents: Qwen, DeepSeek, MiniMax, Kimi and GLM</summary>
+        <dl class="command-list">
+          <div>
+            <dt>Qwen Code <code>qwen --acp</code></dt>
+            <dd>Use your own API key, a compatible local endpoint, or a paid Qwen subscription. The former free OAuth allowance ended. <a href="https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/">Authentication</a></dd>
+          </div>
+          <div>
+            <dt>DeepSeek Harness <code>dsh --profile acp</code></dt>
+            <dd>DeepSeek V4.1 Flash is priced on the direct API. A free OpenCode alias is a different route. <a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek pricing</a></dd>
+          </div>
+          <div>
+            <dt>MiniMax Code <code>mcode acp</code></dt>
+            <dd>Look for MiniMax M3.1 Flash in the signed-in model picker. No recurring free ACP quota verified. <a href="https://platform.minimax.io/subscribe/coding-plan">MiniMax plans</a></dd>
+          </div>
+          <div>
+            <dt>Kimi Code <code>kimi acp</code></dt>
+            <dd>Run <code>/login</code> in the CLI first. K3.1 Pro and K2.7 Code availability depends on membership; no recurring free ACP quota verified. <a href="https://www.kimi.com/code/docs/en/kimi-code/membership">Kimi membership</a></dd>
+          </div>
+          <div>
+            <dt>GLM Agent <code>glm-acp-agent</code></dt>
+            <dd>This community ACP adapter uses Z.ai Coding Plan credentials. Don’t assume it includes the ZCode app’s promotions or the free GLM models on Z.ai’s separate API. <a href="https://github.com/stefandevo/glm-acp-agent">Adapter setup</a></dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+
+    <section class="guide-section" id="model-apis" aria-labelledby="apis-title">
+      <div class="section-heading"><h2 id="apis-title">Model APIs and Ollama</h2></div>
+      <p class="guide-summary">These supply models, not coding agents. Configure them in <a href="https://opencode.ai/docs/providers/">OpenCode</a>, then use T3 Code’s built-in OpenCode provider.</p>
+      <div class="guide-list">
+        <article class="guide-entry">
+          <div class="entry-name"><h3>Google Gemini API</h3><code>gemini-4-hydrogen</code></div>
+          <p>Free-tier text input and output, with project-level limits and separate authentication from Antigravity. Google says free-tier data may be used to improve its products.</p>
+          <a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-4-hydrogen">Gemini pricing</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name"><h3>GroqCloud</h3><code>openai/gpt-oss-120b</code></div>
+          <p>Free-tier tool calling with a separate quota from OpenRouter. Its tokens-per-minute allowance is much lower than its model’s maximum context.</p>
+          <a href="https://console.groq.com/docs/rate-limits">Groq limits</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name"><h3>Cloudflare Workers AI</h3><code>@cf/openai/gpt-oss-120b</code></div>
+          <p>10,000 Neurons a day on Workers Free across models, not 10,000 tokens. Some other models require paid billing; check the exact model.</p>
+          <a href="https://developers.cloudflare.com/workers-ai/platform/pricing/">Workers AI pricing</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name"><h3>Z.ai API</h3><code>glm-4.7-flash</code></div>
+          <p>Listed at $0 for input and output; the newer GLM-5.3 Flash is not. Verify tool calling on your key before choosing it for a coding agent.</p>
+          <a href="https://docs.z.ai/guides/overview/pricing">Z.ai pricing</a>
+        </article>
+        <article class="guide-entry">
+          <div class="entry-name"><h3>Ollama</h3><code>qwen3:8b</code></div>
+          <p>Run the local model on your own hardware without a hosted quota. OpenCode discovers local Ollama models; context and tool reliability depend on the machine and model.</p>
+          <a href="https://opencode.ai/docs/providers/#ollama">Ollama setup</a>
+        </article>
+      </div>
+      <p class="catalog-footnote">For Alibaba’s regional trial details, exact-model eligibility, and a tool-calling smoke test, see the <a href="https://github.com/vishnu-itachi/model-radar/blob/main/research/t3-provider-routes-2026-12-04.md">full research notes</a>.</p>
+    </section>
+
+    <section class="router-guide guide-section" id="router" aria-labelledby="router-title">
+      <div class="router-header">
+        <div>
+          <h2 id="router-title">Local failover router</h2>
+          <p>Keep one model selected in T3 Code. LiteLLM retries eligible requests on a different upstream model without switching agents.</p>
+        </div>
+        <div class="router-alias">
+          <span>OpenCode model ID</span>
+          <code>model-radar/radar-auto</code>
+        </div>
+      </div>
+
+      <dl class="route-map">
+        <div><dt>Default</dt><dd>Flint 1.1 Free <span>OpenRouter</span></dd></div>
+        <div><dt>Prompt too long</dt><dd>Nemotron 3.5 Super VL Free <span>OpenRouter</span></dd></div>
+        <div><dt>Provider rate limit</dt><dd>GPT-OSS 120B <span>Groq</span></dd></div>
+      </dl>
+
+      <p class="router-note">Both OpenRouter models share one account quota. Groq has a separate quota but may not fit a long prompt. Use a Groq Free-tier organization if you don't want billed usage.</p>
+
+      <div class="router-install">
+        <h3>Run it on the T3 Code host</h3>
+        <div class="download-links">
+          <a class="button" href="./data/litellm.yaml" download="litellm.yaml">Download LiteLLM config</a>
+          <a class="button" href="./data/opencode.example.json" download="opencode.example.json">Download OpenCode config</a>
+        </div>
+        <ol>
+          <li>Set <code>OPENROUTER_API_KEY</code> and <code>GROQ_API_KEY</code> for the proxy, and create a separate <code>LITELLM_MASTER_KEY</code> beginning with <code>sk-</code>. Keep keys out of config files.</li>
+          <li>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installed, run this in the directory containing the downloaded <code>litellm.yaml</code>:
+            <pre><code>uvx --python 3.12 --from 'litellm[proxy]==1.112.1' litellm \
+  --config litellm.yaml --host 127.0.0.1 --port 4000</code></pre>
+          </li>
+          <li>Merge <code>providers.model-radar</code> from the download into your OpenCode 2 config. Give the OpenCode server the same <code>LITELLM_MASTER_KEY</code>. <strong>Don’t change T3 Code’s OpenCode Server URL</strong> to the proxy address.</li>
+          <li>Refresh the OpenCode provider in T3 Code, then pick <strong>Free model failover</strong> in the composer.</li>
+        </ol>
+        <p class="router-note">The proxy won’t replay a stream after output has started or switch a running ACP agent. It runs locally, but requests still go to hosted models. OpenCode’s native free models stay in OpenCode and aren’t available to a generic proxy.</p>
+        <a href="https://github.com/vishnu-itachi/model-radar/blob/main/router/README.md">Read the router README</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <a href="./">Back to the live shortlist</a>
+    <a href="https://github.com/vishnu-itachi/model-radar">Source on GitHub</a>
+  </footer>
+</body>
+</html>
