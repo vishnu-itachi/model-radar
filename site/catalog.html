@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore zero-price catalog listings and dated benchmark evidence for AI models.">
+  <title>Model Radar — Full catalog and benchmarks</title>
+  <style>
+    :root{
+      --bg:#070b14;--bg2:#0b1220;--panel:#0e1626;--panel2:#111b2e;
+      --line:rgba(148,163,198,.13);--line2:rgba(148,163,198,.24);
+      --text:#e9effc;--muted:#93a3c0;--faint:#64748b;
+      --teal:#5eead4;--blue:#93c5fd;--amber:#fcd34d;--rose:#fda4af;--green:#86efac;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+    body{margin:0;background:radial-gradient(1100px 500px at 85% -10%,rgba(45,94,120,.28),transparent 60%),radial-gradient(900px 420px at 0% 0%,rgba(94,124,213,.14),transparent 55%),var(--bg);color:var(--text);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+    a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+    .wrap{max-width:1200px;margin:auto;padding:0 24px}
+    .topbar{position:sticky;top:0;z-index:30;background:rgba(7,11,20,.78);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:58px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.02em;color:var(--text)}
+    .brand:hover{text-decoration:none}
+    .dot{width:10px;height:10px;border-radius:50%;background:conic-gradient(from 0deg,var(--teal),var(--blue),var(--teal));box-shadow:0 0 12px rgba(94,234,212,.5)}
+    .stamp{color:var(--muted);font-size:12px;text-align:right}
+    .eyebrow{color:var(--teal);font-size:11px;font-weight:750;letter-spacing:.18em;text-transform:uppercase}
+    h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:10px 0 12px;letter-spacing:-.035em}
+    h2{font-size:19px;margin:0 0 6px;letter-spacing:-.02em}
+    h3{font-size:13px;margin:0 0 8px;color:var(--muted);font-weight:650;letter-spacing:.04em;text-transform:uppercase}
+    .lede{color:var(--muted);max-width:640px;margin:0;font-size:15.5px}
+    main{padding:40px 0 64px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:center;margin-bottom:26px}
+    .card,.panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius)}
+    .pick{padding:22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;box-shadow:0 20px 50px -30px rgba(94,234,212,.25)}
+    .ringwrap{position:relative;width:112px;height:112px}
+    .ringwrap svg{transform:rotate(-90deg);display:block}
+    .ring-bg{fill:none;stroke:rgba(148,163,198,.16);stroke-width:9}
+    .ring{fill:none;stroke:var(--teal);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .8s ease,stroke .3s}
+    .ringnum{position:absolute;inset:0;display:grid;place-items:center;font-size:27px;font-weight:775;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+    .pick-name{font-size:19px;font-weight:730;letter-spacing:-.02em;margin:0 0 2px}
+    .pick-id{font:11.5px var(--mono);color:var(--muted);overflow-wrap:anywhere;display:block;margin-bottom:10px}
+    .badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+    .badge{font-size:10.5px;font-weight:650;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+    .badge.teal{color:var(--teal);border-color:rgba(94,234,212,.35);background:rgba(94,234,212,.08)}
+    .badge.amber{color:var(--amber);border-color:rgba(252,211,77,.35);background:rgba(252,211,77,.08)}
+    .pick-why{color:var(--muted);font-size:12.5px;margin:0}
+    .pick-label{grid-column:1/-1}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 22px}
+    .stat{padding:15px 17px}
+    .num{font-size:26px;font-weight:775;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .num small{font-size:13px;color:var(--muted);font-weight:600}
+    .label{color:var(--muted);font-size:11.5px;margin-top:2px}
+    .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:30px}
+    .mini{padding:15px 16px}
+    .mini .name{font-weight:680;font-size:13.5px;margin:0 0 1px;letter-spacing:-.01em}
+    .mini .why{color:var(--muted);font-size:11.5px;margin:7px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .mini .score{font-weight:740;font-size:15px;font-variant-numeric:tabular-nums}
+    .mini-id{font:10.5px var(--mono);color:var(--faint);overflow-wrap:anywhere;display:block}
+    .section{margin-bottom:34px}
+    .fine{color:var(--muted);font-size:12.5px;margin:0 0 14px;max-width:820px}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .toolbar input,.toolbar select{background:var(--panel);border:1px solid var(--line2);color:var(--text);padding:9px 12px;border-radius:10px;font:inherit;font-size:13px;outline:none}
+    .toolbar input{flex:1;min-width:200px}
+    .toolbar input:focus,.toolbar select:focus,.chips button:focus-visible{border-color:var(--blue);box-shadow:0 0 0 2px rgba(147,197,253,.25)}
+    .chips{display:flex;gap:6px;flex-wrap:wrap}
+    .chips button{background:transparent;border:1px solid var(--line2);color:var(--muted);padding:7px 12px;border-radius:99px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+    .chips button:hover{color:var(--text);border-color:var(--blue)}
+    .chips button[aria-pressed="true"]{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.45);color:var(--teal)}
+    .count{color:var(--muted);font-size:12px;margin-left:auto}
+    .tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--radius);background:rgba(14,22,38,.6)}
+    table{width:100%;border-collapse:collapse;min-width:960px}
+    th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+    thead th{position:sticky;top:0;background:#0d1524;color:var(--muted);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:0;border-bottom:1px solid var(--line2);white-space:nowrap;z-index:2}
+    thead th>button{all:unset;display:block;width:100%;padding:11px 14px;cursor:pointer;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit}
+    thead th>button:hover{color:var(--text)}
+    thead th>button::after{content:"↕";opacity:.35;margin-left:6px;font-size:10px}
+    th[aria-sort="ascending"]>button::after{content:"↑";opacity:1}
+    th[aria-sort="descending"]>button::after{content:"↓";opacity:1}
+    td{font-size:13px;vertical-align:middle}
+    tbody tr:hover{background:rgba(147,197,253,.05)}
+    .m-name{font-weight:640}
+    .m-id{font:11px var(--mono);color:var(--faint);overflow-wrap:anywhere;display:block}
+    .localdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-left:7px;vertical-align:1px}
+    .ctx{font-variant-numeric:tabular-nums;color:var(--muted)}
+    .sbar{display:flex;align-items:center;gap:9px;min-width:110px}
+    .snum{font-weight:730;font-variant-numeric:tabular-nums;min-width:38px}
+    .bar{height:5px;flex:1;border-radius:99px;background:rgba(148,163,198,.15);overflow:hidden}
+    .bar>i{display:block;height:100%;border-radius:99px}
+    .pill{font-size:10.5px;font-weight:650;padding:3px 9px;border-radius:99px;white-space:nowrap}
+    .pill.oc{background:rgba(94,234,212,.1);color:var(--teal)}
+    .pill.or{background:rgba(147,197,253,.1);color:var(--blue)}
+    .pill.pv{background:rgba(148,163,198,.12);color:var(--muted)}
+    .pill.pl{background:rgba(253,164,175,.1);color:var(--rose)}
+    .ev{color:var(--muted);font-size:12px}
+    .ev.has{color:var(--teal)}
+    .panels{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .panel{padding:20px}
+    .rank{display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:baseline}
+    .rank:first-of-type{border-top:0}
+    .rank .n{color:var(--faint);font-size:12px;font-variant-numeric:tabular-nums}
+    .rank b{font-size:13px;font-weight:640}
+    .rank .v{font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;font-size:13px}
+    .callout{color:#c9d5ea;font-size:12.5px;background:rgba(147,197,253,.06);border-left:3px solid var(--blue);padding:10px 13px;border-radius:6px;margin-top:14px}
+    details.method{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:0;margin-top:26px}
+    details.method summary{cursor:pointer;padding:15px 20px;font-weight:680;font-size:14px;list-style:none;display:flex;align-items:center;gap:10px}
+    details.method summary::before{content:"▸";color:var(--teal);transition:transform .2s}
+    details.method[open] summary::before{transform:rotate(90deg)}
+    details.method .inner{padding:0 20px 18px}
+    .wchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+    .wchips span{font-size:11.5px;padding:5px 11px;border-radius:99px;background:rgba(147,197,253,.08);border:1px solid var(--line2);color:var(--muted)}
+    .wchips b{color:var(--text)}
+    details.method ul{margin:0;padding-left:18px;color:var(--muted);font-size:12.5px;display:grid;gap:6px}
+    .footer{color:var(--muted);font-size:12px;margin-top:26px;display:grid;gap:6px}
+    .empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:13px}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media(max-width:960px){.hero{grid-template-columns:1fr}.picks{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}}
+    @media(max-width:600px){.wrap{padding:0 15px}main{padding:26px 0 50px}.picks{grid-template-columns:1fr}.pick{grid-template-columns:1fr;justify-items:center;text-align:center}.pick>*{grid-column:1}.pick .badges{justify-content:center}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>Model Radar · T3 Code shortlist</a>
+    <div id="updated" class="stamp">Loading latest scan…</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-label="Catalog overview">
+    <div>
+      <h1>Full catalog and benchmarks</h1>
+      <p class="lede">Compare catalog listings by benchmark evidence, provider, context and tool support. These scores are not a guarantee of free access or model quality. For exact setup steps and current routes, use the <a href="./">T3 Code shortlist</a>.</p>
+    </div>
+    <aside class="pick card" id="pick" aria-live="polite">
+      <div class="pick-label"><h3>Highest-scored shortlist model</h3></div>
+      <div class="ringwrap" id="ring" aria-hidden="true"></div>
+      <div>
+        <p class="pick-name" id="pick-name">—</p>
+        <span class="pick-id" id="pick-id">—</span>
+        <div class="badges" id="pick-badges"></div>
+        <p class="pick-why" id="pick-why"></p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="stats" id="stats" aria-label="Scan summary"></section>
+
+  <section class="picks" id="cats" aria-label="Best by task"></section>
+
+  <section class="section" aria-label="Free model leaderboard">
+    <h2>Free-model leaderboard</h2>
+    <p class="fine">Prices are catalog-listed $0 for input and output. A $0 catalog price is not a guarantee of quota, uptime or account eligibility; plan-bundled rows are kept visible but marked, since their “free” price lives inside a paid subscription.</p>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search names or model IDs…" aria-label="Search models">
+      <div class="chips" id="chips" role="group" aria-label="Filter by access class"></div>
+      <select id="source" aria-label="Filter by catalog source"><option value="">All sources</option></select>
+      <select id="tools" aria-label="Filter for tool calling">
+        <option value="">Any tool support</option>
+        <option value="yes">Tool calls advertised</option>
+        <option value="no">Not advertised</option>
+      </select>
+      <span id="shown" class="count"></span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th id="h-score" data-key="score" aria-sort="descending"><button>Score</button></th>
+          <th id="h-model" data-key="model"><button>Model</button></th>
+          <th id="h-class" data-key="class"><button>Free tier</button></th>
+          <th id="h-context" data-key="context"><button>Context</button></th>
+          <th id="h-tools" data-key="tools"><button>Tools</button></th>
+          <th>AA evidence</th>
+          <th id="h-source" data-key="source"><button>Source</button></th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="7" class="empty">Loading catalog…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Dated benchmark evidence">
+    <h2>Dated AA evidence</h2>
+    <p class="fine">Artificial Analysis scores are a dated reference snapshot (as-of <span id="aa-asof">—</span>), refreshed manually. They belong to the exact model/configuration tested — never silently substituted for a free alias.</p>
+    <div class="panels">
+      <article class="panel"><h3>Coding — 60% FrontierCode-AA 2.0 + 40% Terminal-Bench 4.0</h3><div id="coding"></div>
+        <div class="callout">Unofficial blend mirroring AA’s coding-category weights. Benchmark rows include paid models; the leaderboard above decides what is actually free.</div></article>
+      <article class="panel"><h3>Knowledge work — AA-Briefcase Elo</h3><div id="knowledge"></div>
+        <div class="callout">Broad agentic knowledge-work and artifact quality — not a slide-design-only score. For a real deck, run the same brief head-to-head and inspect the rendered PPTX.</div></article>
+    </div>
+  </section>
+
+  <details class="method">
+    <summary>How the score works</summary>
+    <div class="inner">
+      <div class="wchips" id="wchips"></div>
+      <ul id="scoring-notes"></ul>
+    </div>
+  </details>
+
+  <footer class="footer">
+    <span>Data sources: <a href="https://models.dev/">models.dev</a> · <a href="https://openrouter.ai/docs/api/api-reference/models/list">OpenRouter</a> · <a href="https://artificialanalysis.ai/methodology/intelligence-benchmarking">AA methodology</a> · <a href="https://github.com/vishnu-itachi/model-radar">source &amp; refresh workflow</a></span>
+    <span>Catalog checked <span id="timestamp">—</span> · payload built <span id="built">—</span> · GitHub Actions republishes daily; benchmark evidence is a dated snapshot.</span>
+  </footer>
+</main>
+
+<script>
+'use strict';
+const fmt=x=>new Intl.NumberFormat().format(x);
+const BAND=[[80,'var(--teal)'],[65,'var(--blue)'],[45,'var(--amber)'],[0,'var(--muted)']];
+const bandColor=s=>BAND.find(b=>s>=b[0])[1];
+const CLS={opencode_free:['OpenCode free','oc'],openrouter_free:['OpenRouter :free','or'],provider_free:['Provider tier','pv'],plan_bundled:['Plan-bundled','pl']};
+const RING_C=2*Math.PI*52;
+let D=null,state={q:'',cls:'',src:'',tools:'',key:'score',dir:-1};
+
+function ring(score){
+  const wrap=document.getElementById('ring');
+  const c=bandColor(score);
+  wrap.innerHTML=`<svg width="112" height="112" viewBox="0 0 120 120">
+    <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+    <circle class="ring" cx="60" cy="60" r="52" stroke="${c}" stroke-dasharray="${RING_C.toFixed(1)}" stroke-dashoffset="${(RING_C*(1-score/100)).toFixed(1)}"></circle>
+  </svg><div class="ringnum" style="color:${c}">${score.toFixed(1)}</div>`;
+}
+function badge(txt,cls){const s=document.createElement('span');s.className='badge'+(cls?' '+cls:'');s.textContent=txt;return s;}
+function pill(cls){const[l,c]=CLS[cls]||['Unknown','pv'];const s=document.createElement('span');s.className='pill '+c;s.textContent=l;return s;}
+function rowCell(html){const td=document.createElement('td');td.innerHTML=html;return td;}
+
+function renderPick(){
+  const h=D.best_picks&&D.best_picks.headline;
+  if(!h){document.getElementById('pick-name').textContent='No checked shortlist in this snapshot';return;}
+  ring(h.score);
+  document.getElementById('pick-name').textContent=h.name||h.id;
+  document.getElementById('pick-id').textContent=h.id;
+  const b=document.getElementById('pick-badges');b.replaceChildren();
+  b.append(badge(h.free_class_label||'','teal'));
+  if(h.context)b.append(badge(fmt(h.context)+' ctx'));
+  if(h.tool_call===true)b.append(badge('tool calls','teal'));
+  if(h.aa_match&&h.aa_match.model)b.append(badge('AA: '+h.aa_match.model,'amber'));
+  document.getElementById('pick-why').textContent=h.why||'';
+}
+function renderStats(){
+  const s=document.getElementById('stats');s.replaceChildren();
+  const items=[
+    [fmt(D.true_free_count),'$0 listings (known plan-bundled excluded)'],
+    [fmt((D.class_counts||{}).opencode_free||0),'OpenCode $0 listings'],
+    [fmt(D.models.filter(m=>m.aa_match).length),'with matched AA benchmark evidence'],
+    [fmt((D.class_counts||{}).plan_bundled||0),'plan-bundled $0 listings, access-scored 0'],
+  ];
+  items.forEach(([n,l])=>{const d=document.createElement('div');d.className='stat card';
+    d.innerHTML=`<div class="num"></div><div class="label"></div>`;
+    d.querySelector('.num').textContent=n;d.querySelector('.label').textContent=l;s.append(d);});
+}
+function renderCats(){
+  const el=document.getElementById('cats');el.replaceChildren();
+  const cats=[['coding','Highest matched coding score'],['knowledge','Highest matched Briefcase Elo'],['long_context','Largest listed context'],['ready','Listed in local OpenCode scan']];
+  for(const[k,label]of cats){
+    const m=D.best_picks&&D.best_picks.categories&&D.best_picks.categories[k];
+    const card=document.createElement('article');card.className='mini card';
+    if(!m){card.innerHTML=`<h3>${label}</h3><p class="name">—</p>`;el.append(card);continue;}
+    card.innerHTML=`<h3>${label}</h3><p class="name"></p><span class="mini-id"></span>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="score" style="color:${bandColor(m.score)}"></span><span class="bar" style="height:5px;border-radius:99px;background:rgba(148,163,198,.15);overflow:hidden;flex:1"><i style="display:block;height:100%;background:${bandColor(m.score)};width:${m.score}%"></i></span></div>
+      <p class="why"></p>`;
+    card.querySelector('.name').textContent=m.name||m.id;
+    card.querySelector('.mini-id').textContent=m.id;
+    card.querySelector('.score').textContent=m.score.toFixed(1);
+    card.querySelector('.why').textContent=m.why||'';
+    card.title=(m.why||'');
+    el.append(card);
+  }
+}
+function filtered(){
+  const q=state.q,cls=state.cls,src=state.src,t=state.tools;
+  let list=D.models.filter(m=>
+    (!cls||m.free_class===cls)&&
+    (!src||m.source===src)&&
+    (!t||(t==='yes'?m.tool_call===true:m.tool_call!==true))&&
+    (!q||m.id.toLowerCase().includes(q)||(m.name||'').toLowerCase().includes(q)));
+  const k=state.key,dir=state.dir;
+  const val=m=>({score:m.score,model:(m.name||m.id).toLowerCase(),context:m.context||0,
+    tools:m.tool_call===true?1:m.tool_call===false?0:-1,class:m.free_class,source:m.source||''})[k];
+  list=[...list].sort((a,b)=>{const x=val(a),y=val(b);return x<y?-dir:x>y?dir:(a.id<b.id?-1:a.id>b.id?1:0);});
+  return list;
+}
+function renderTable(){
+  const body=document.getElementById('rows');body.replaceChildren();
+  const list=filtered();
+  for(const m of list.slice(0,400)){
+    const tr=document.createElement('tr');
+    const c=bandColor(m.score);
+    tr.append(rowCell(`<span class="sbar"><span class="snum" style="color:${c}">${m.score.toFixed(1)}</span><span class="bar"><i style="width:${m.score}%;background:${c}"></i></span></span>`));
+    const a=m.aa_match;
+    tr.append(rowCell(`<span class="m-name">${(m.name||m.id).replace(/</g,'&lt;')}${m.visible_in_local_opencode===true?'<span class="localdot" title="Visible in this snapshot’s local OpenCode scan"></span>':''}</span><span class="m-id">${m.id.replace(/</g,'&lt;')}</span>`));
+    const cl=rowCell('');cl.append(pill(m.free_class));tr.append(cl);
+    tr.append(rowCell(`<span class="ctx">${m.context?fmt(m.context):'—'}</span>`));
+    tr.append(rowCell(m.tool_call===true?'<span style="color:var(--green)">Yes</span>':m.tool_call===false?'<span style="color:var(--faint)">No</span>':'<span style="color:var(--faint)">Unknown</span>'));
+    tr.append(rowCell(a?`<span class="ev has" title="${(a.source_url||'').replace(/"/g,'')}">${a.model.replace(/</g,'&lt;')}</span>`:'<span class="ev">—</span>'));
+    tr.append(rowCell(`<span class="ev">${m.source||'—'}</span>`));
+    body.append(tr);
+  }
+  if(list.length===0){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.className='empty';td.textContent='No matching models.';tr.append(td);body.append(tr);}
+  document.getElementById('shown').textContent=list.length>400?`Showing 400 of ${fmt(list.length)}`:`${fmt(list.length)} shown`;
+}
+function renderSort(){
+  document.querySelectorAll('thead th[data-key]').forEach(th=>{
+    th.removeAttribute('aria-sort');
+    if(th.dataset.key===state.key)th.setAttribute('aria-sort',state.dir===-1?'descending':'ascending');
+  });
+}
+function bind(){
+  document.querySelectorAll('thead th[data-key] button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const k=btn.parentElement.dataset.key;
+      const descFirst=k==='score'||k==='context'||k==='tools';
+      state.dir=state.key===k?-state.dir:(descFirst?-1:1);
+      state.key=k;renderSort();renderTable();
+    });
+  });
+  const search=document.getElementById('search');
+  search.addEventListener('input',()=>{state.q=search.value.trim().toLowerCase();renderTable();});
+  const tools=document.getElementById('tools');
+  tools.addEventListener('change',()=>{state.tools=tools.value;renderTable();});
+  const src=document.getElementById('source');
+  src.addEventListener('change',()=>{state.src=src.value;renderTable();});
+  const chips=document.getElementById('chips');
+  const defs=[['','All'],['opencode_free','OpenCode free'],['openrouter_free','OpenRouter'],['provider_free','Provider tiers'],['plan_bundled','Plan-bundled']];
+  for(const[val,label]of defs){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.setAttribute('aria-pressed',String(val===''));
+    b.addEventListener('click',()=>{state.cls=val;
+      chips.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');renderTable();});
+    chips.append(b);
+  }
+  const sel=document.getElementById('source');
+  for(const s of Object.keys(D.source_counts||{}).sort()){
+    const o=document.createElement('option');o.value=s;o.textContent=`${s} (${fmt(D.source_counts[s])})`;sel.append(o);
+  }
+}
+function renderEvidence(){
+  const rank=(items,target,score)=>{const el=document.getElementById(target);el.replaceChildren();
+    (items||[]).slice(0,6).forEach((r,i)=>{const d=document.createElement('div');d.className='rank';
+      d.innerHTML=`<span class="n"></span><b></b><span class="v"></span>`;
+      d.querySelector('.n').textContent=String(i+1).padStart(2,'0');
+      d.querySelector('b').textContent=r.model;d.querySelector('.v').textContent=score(r);el.append(d);});};
+  rank(D.aa_rankings.coding,'coding',r=>r.coding_composite.toFixed(2));
+  rank(D.aa_rankings.knowledge_work,'knowledge',r=>fmt(r.briefcase_elo)+' Elo');
+  const sc=D.scoring||{};
+  const w=document.getElementById('wchips');w.replaceChildren();
+  Object.entries(sc.weights||{}).forEach(([k,v])=>{const s=document.createElement('span');
+    s.innerHTML=`<b>${(v*100).toFixed(0)}%</b> ${k}`;w.append(s);});
+  const notes=document.getElementById('scoring-notes');notes.replaceChildren();
+  (sc.notes||[]).forEach(n=>{const li=document.createElement('li');li.textContent=n;notes.append(li);});
+  document.getElementById('aa-asof').textContent=sc.aa_as_of||D.aa_as_of||'—';
+}
+fetch('./data/dashboard.json',{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error('Dashboard data unavailable');return r.json();})
+  .then(d=>{D=d;
+    document.getElementById('updated').textContent='Catalog '+(d.checked_at?new Date(d.checked_at).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'—')+' · AA '+((D.scoring||{}).aa_as_of||'—');
+    document.getElementById('timestamp').textContent=d.checked_at||'unknown';
+    document.getElementById('built').textContent=d.built_at?new Date(d.built_at).toLocaleString():'—';
+    renderPick();renderStats();renderCats();renderEvidence();bind();renderSort();renderTable();
+  })
+  .catch(e=>{const td=document.querySelector('#rows td');if(td)td.textContent='Failed to load dashboard data: '+e.message;});
+</script>
+</body>
+</html>
