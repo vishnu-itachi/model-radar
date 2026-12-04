@@ -1,6 +1,6 @@
 # Local model failover for T3 Code
 
-This example runs [LiteLLM](https://docs.litellm.ai/docs/proxy/reliability) on the machine hosting OpenCode. T3 Code still talks to its built-in OpenCode provider; OpenCode talks to LiteLLM as an OpenAI-compatible provider. Select one model in T3 Code, `model-radar/radar-auto`, and let the proxy choose the upstream route per request.
+The launcher runs [LiteLLM](https://docs.litellm.ai/docs/proxy/reliability) on the machine hosting OpenCode. T3 Code still talks to its built-in OpenCode provider; OpenCode talks to LiteLLM as an OpenAI-compatible provider. Select one model in T3 Code, `model-radar/radar-auto`, and let the proxy choose the upstream route per request.
 
 | When | Route |
 | --- | --- |
@@ -10,20 +10,36 @@ This example runs [LiteLLM](https://docs.litellm.ai/docs/proxy/reliability) on t
 
 Both OpenRouter routes use the **same** account quota. The larger one solves context overflow, not exhaustion of that quota. Groq is a separate provider, but its free tokens-per-minute limit can be much smaller than its model context; there is no guarantee that it can accept a large transcript. Use a Groq **Free-tier** organization to avoid paid usage. The config does not select paid OpenRouter variants; it is not a billing cap on your provider accounts. See [OpenRouter free limits](https://openrouter.ai/docs/api_reference/limits), [Groq free limits](https://console.groq.com/docs/rate-limits), and the [Groq model card](https://console.groq.com/docs/model/openai/gpt-oss-120b).
 
-## Run it
+## Start the local router
 
-1. On the machine running the T3 Code environment, make `OPENROUTER_API_KEY` and `GROQ_API_KEY` available to the proxy. Set a separate local `LITELLM_MASTER_KEY` (start it with `sk-`; for example, generate the rest with `openssl rand -hex 24`). Keep the keys out of project files.
-2. With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run from the repository root:
+On the T3 Code host, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use OpenCode 2. Run from this repository, pointing to the project you use in T3 Code:
+
+```sh
+python3 router/radar_router.py serve --opencode-project /path/to/project
+```
+
+In a terminal, the launcher prompts for missing `OPENROUTER_API_KEY` and `GROQ_API_KEY` without echoing your input. For unattended use, set both in the process environment. Provider keys are not written to disk by the launcher. It generates a separate, private loopback key under `$XDG_STATE_HOME/model-radar/` (or `~/.local/state/model-radar/`), and adds a provider-only project overlay that references the key file. It does not change the project's default model or replace any existing config.
+
+Refresh the built-in OpenCode provider in T3 Code and select **Free model failover** in that project. Leave T3 Code's **OpenCode Server URL** alone: port 4000 is a model API, not an OpenCode server. Keep the router terminal open. In a second terminal, check readiness using:
+
+```sh
+python3 router/radar_router.py status
+```
+
+If `.opencode/opencode.json` or `.opencode/opencode.jsonc` is already in use, merge the `providers.model-radar` entry printed by `python3 router/radar_router.py opencode-config` into it, then run `serve` without `--opencode-project`. Use `--port 4001` **before** the command to use a different port, and keep the same port when generating the provider config or checking status.
+
+### Manual LiteLLM setup
+
+To run LiteLLM without the launcher, set `OPENROUTER_API_KEY`, `GROQ_API_KEY`, and a separate `LITELLM_MASTER_KEY` beginning with `sk-`. Then run from the repository root:
 
 ```sh
 uvx --python 3.12 --from 'litellm[proxy]==1.112.1' litellm \
   --config router/litellm.yaml --host 127.0.0.1 --port 4000
 ```
 
-3. Merge the `providers.model-radar` block from [opencode.example.json](opencode.example.json) into the project or user config for **OpenCode 2**; do not replace any existing settings. Make the same `LITELLM_MASTER_KEY` available to the OpenCode server. For a managed server, use the OpenCode provider's environment settings in T3 Code; for an external OpenCode server, set it on that service. Leave T3 Code's **OpenCode Server URL** alone: port 4000 is a model API, not an OpenCode server.
-4. Refresh the OpenCode provider in T3 Code and choose **Free model failover** in the project’s composer. To confirm the alias outside T3 Code, run `opencode models` in that project; it should list `model-radar/radar-auto`.
+Merge the provider block from [opencode.example.json](opencode.example.json) into OpenCode's project or user config, and make the same `LITELLM_MASTER_KEY` available to the OpenCode server. Refresh it in T3 Code and choose **Free model failover**. Run `opencode models` in the project to confirm the alias appears.
 
-If you use Qwen Code via ACP instead, it documents an [OpenAI-compatible custom provider](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/). In Qwen Code's `/auth` menu choose the custom provider and use `http://127.0.0.1:4000/v1`, the local key, and model ID `radar-auto`. Then attach the `qwen --acp` agent in T3 Code. This is an alternate client configuration, not a proxy for arbitrary ACP sessions.
+If you use Qwen Code via ACP instead, it documents an [OpenAI-compatible custom provider](https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/). In Qwen Code's `/auth` menu choose the custom provider and use `http://127.0.0.1:4000/v1`, the local proxy key, and model ID `radar-auto`. Then attach the `qwen --acp` agent in T3 Code. This is an alternate client configuration, not a proxy for arbitrary ACP sessions.
 
 ## What does not switch
 

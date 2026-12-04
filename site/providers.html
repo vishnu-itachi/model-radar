@@ -154,17 +154,16 @@
       <div class="router-install">
         <h3>Run it on the T3 Code host</h3>
         <div class="download-links">
+          <a class="button" href="./data/radar_router.py" download="radar_router.py">Download router launcher</a>
           <a class="button" href="./data/litellm.yaml" download="litellm.yaml">Download LiteLLM config</a>
           <a class="button" href="./data/opencode.example.json" download="opencode.example.json">Download OpenCode config</a>
         </div>
         <ol>
-          <li>Set <code>OPENROUTER_API_KEY</code> and <code>GROQ_API_KEY</code> for the proxy, and create a separate <code>LITELLM_MASTER_KEY</code> beginning with <code>sk-</code>. Keep keys out of config files.</li>
-          <li>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installed, run this in the directory containing the downloaded <code>litellm.yaml</code>:
-            <pre><code>uvx --python 3.12 --from 'litellm[proxy]==1.112.1' litellm \
-  --config litellm.yaml --host 127.0.0.1 --port 4000</code></pre>
+          <li>With <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installed, save all three downloads to the same directory. Run this there, substituting your project path:
+            <pre><code>python3 radar_router.py serve --opencode-project /path/to/project</code></pre>
           </li>
-          <li>Merge <code>providers.model-radar</code> from the download into your OpenCode 2 config. Give the OpenCode server the same <code>LITELLM_MASTER_KEY</code>. <strong>Don’t change T3 Code’s OpenCode Server URL</strong> to the proxy address.</li>
-          <li>Refresh the OpenCode provider in T3 Code, then pick <strong>Free model failover</strong> in the composer.</li>
+          <li>Enter your OpenRouter and Groq API keys at the hidden prompts. The launcher creates a separate local key and adds the provider to the OpenCode 2 project without replacing existing settings.</li>
+          <li>Keep the terminal open. Refresh OpenCode in T3 Code and pick <strong>Free model failover</strong>. Don’t change T3 Code’s OpenCode Server URL to the proxy address.</li>
         </ol>
         <p class="router-note">The proxy won’t replay a stream after output has started or switch a running ACP agent. It runs locally, but requests still go to hosted models. OpenCode’s native free models stay in OpenCode and aren’t available to a generic proxy.</p>
         <a href="https://github.com/vishnu-itachi/model-radar/blob/main/router/README.md">Read the router README</a>

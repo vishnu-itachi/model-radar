@@ -180,8 +180,8 @@ def main():
         ],
     }
     (out/'data'/'t3-models.json').write_text(json.dumps(t3_payload, indent=2)+'\n', encoding='utf-8')
-    # Publish only the example files, never a user's local router configuration.
-    for template in ('litellm.yaml', 'opencode.example.json'):
+    # Publish only the launcher and examples, never a user's local router configuration.
+    for template in ('radar_router.py', 'litellm.yaml', 'opencode.example.json'):
         shutil.copyfile(ROOT / 'router' / template, out / 'data' / template)
     print(f"Built {out/'data'/'dashboard.json'} with {len(models)} catalog entries")
     print(f"Built T3 Code shortlist with {len(t3_models)} provider-listed candidates")
