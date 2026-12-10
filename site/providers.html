@@ -163,9 +163,9 @@
             <pre><code>python3 radar_router.py serve --opencode-project /path/to/project</code></pre>
           </li>
           <li>Enter your OpenRouter and Groq API keys at the hidden prompts. The launcher creates a separate local key and adds the provider to the OpenCode 2 project without replacing existing settings.</li>
-          <li>Keep the terminal open. Refresh OpenCode in T3 Code and pick <strong>Free model failover</strong>. Don’t change T3 Code’s OpenCode Server URL to the proxy address.</li>
+          <li>Keep the terminal open. Refresh OpenCode in T3 Code and pick <strong>Free model failover (public/synthetic only)</strong>. Don’t change T3 Code’s OpenCode Server URL to the proxy address.</li>
         </ol>
-        <p class="router-note">The proxy won’t replay a stream after output has started or switch a running ACP agent. It runs locally, but requests still go to hosted models. OpenCode’s native free models stay in OpenCode and aren’t available to a generic proxy.</p>
+        <p class="router-note">The proxy won’t replay a stream after output has started or switch a running ACP agent. The proxy runs locally, but requests go to hosted models. Use only public code or synthetic data. OpenCode’s native free models stay in OpenCode and aren’t available to a generic proxy.</p>
         <a href="https://github.com/vishnu-itachi/model-radar/blob/main/router/README.md">Read the router README</a>
       </div>
     </section>

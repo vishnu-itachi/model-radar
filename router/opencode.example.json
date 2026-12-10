@@ -10,7 +10,7 @@
       },
       "models": {
         "radar-auto": {
-          "name": "Free model failover",
+          "name": "Free model failover (public/synthetic only)",
           "capabilities": {
             "tools": true,
             "input": ["text"],

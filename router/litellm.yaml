@@ -1,3 +1,4 @@
+# Hosted routes only. Use public code or synthetic data, never confidential material.
 model_list:
   - model_name: radar-auto
     litellm_params:
