@@ -1141,6 +1141,20 @@ header p {
   color: var(--muted);
   font-size: 13px;
 }
+.model-modalities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.model-modalities b {
+  color: var(--text);
+  font-weight: 650;
+  margin-right: 2px;
+}
 .route-more {
   background: var(--soft);
   padding: 20px;

@@ -7,6 +7,7 @@ with each tracker run, so the best free pick updates daily.
 """
 import argparse, csv, datetime as dt, json, math, pathlib, re, shutil
 from free_scores import add_references
+from modalities import model_modalities
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 AA_AS_OF='2026-11-11'
 WEIGHTS={'evidence':0.35,'access':0.20,'context':0.20,'tools':0.15,'visibility':0.10}
@@ -139,6 +140,8 @@ def main():
     aa_rows=load_aa_rows(); aliases=load_aliases(aa_rows)
     models=[dict(v,id=k) for k,v in snapshot.get('models',{}).items()]
     models=[score_model(m,aa_rows,aliases) for m in models]
+    for m in models:
+        m['modalities'] = model_modalities(m)
     true_free=[m for m in models if m['free_class']!='plan_bundled']
     sources = snapshot.get('sources', {})
     has_current_scan = all(sources.get(source) == 'ok' for source in ('opencode', 'openrouter'))
@@ -186,7 +189,7 @@ def main():
       'sources':snapshot.get('sources',{}),
       'count':len(models),
       'source_counts':{s:sum(1 for x in models if x.get('source')==s) for s in sorted({x.get('source') for x in models})},
-      'modality_missing':sum(1 for x in models if not x.get('modality')),
+      'modality_missing':sum(1 for x in models if None in x['modalities'].values()),
       'local_visible_count':sum(1 for x in models if x.get('visible_in_local_opencode') is True),
       'true_free_count':len(true_free),
       'class_counts':class_counts,
@@ -213,6 +216,7 @@ def main():
                 'route': m['t3_route'],
                 'references': m.get('references', []),
                 'context': m.get('context'),
+                'modalities': m['modalities'],
                 'date': m.get('listed_date') if m['t3_route'] == 'openrouter' else m.get('release_date'),
             }
             for m in t3_models

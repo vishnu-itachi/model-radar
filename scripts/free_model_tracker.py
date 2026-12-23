@@ -67,6 +67,7 @@ def model_row(source, model, input_cost, output_cost, context, tools, modalities
         "context": context,
         "tool_call": tools,
         "modality": f"{'+'.join(inputs)} → {'+'.join(outputs)}" if text_chat is not None else None,
+        "modalities": {"input": inputs, "output": outputs},
         "text_chat": text_chat,
         "release_date": release_date(model.get("release_date")),
     }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowUpRight, ChevronDown, BookOpen, KeyRound, Download, ExternalLink } from 'lucide-react'
 import { SearchBox } from './Controls'
 import { CopyID } from './Library'
+import { ModalityFilter, ModelModalities, matchesModality } from './Modalities'
 import Setup from './Setup'
 import { date, brands } from './data'
 
@@ -42,6 +43,7 @@ function Route({ model: m, domain }) {
               {provider[m.route]} ·{' '}
               {m.context ? m.context.toLocaleString('en-US') + ' tokens' : 'Context unknown'}
             </small>
+            <ModelModalities modalities={m.modalities} />
           </div>
         </div>
         <div className="score-tags">
@@ -113,6 +115,7 @@ export default function Free({ data }) {
   const [q, setQ] = useState('')
   const [group, setGroup] = useState('')
   const [domain, setDomain] = useState('')
+  const [modality, setModality] = useState('')
   const [sort, setSort] = useState('coverage')
   const options = new Map()
   const all = data.models.map((m) => ({ ...m, scores: m.scores || [], display: m.display || m.name }))
@@ -122,6 +125,7 @@ export default function Free({ data }) {
   const rows = all.filter(
     (m) =>
       (!group || group === m.route) &&
+      matchesModality(m, modality) &&
       [m.name, m.display, m.id].join(' ').toLowerCase().includes(q.trim().toLowerCase()),
   )
   rows.sort((a, b) => {
@@ -162,6 +166,7 @@ export default function Free({ data }) {
               </option>
             ))}
           </select>
+          <ModalityFilter models={all} value={modality} onChange={setModality} />
           <select aria-label="Score domain" value={domain} onChange={(e) => setDomain(e.target.value)}>
             <option value="">All domains</option>
             {[...options]
@@ -202,6 +207,7 @@ export default function Free({ data }) {
                 onClick={() => {
                   setQ('')
                   setGroup('')
+                  setModality('')
                 }}
               >
                 No matches. Clear filters

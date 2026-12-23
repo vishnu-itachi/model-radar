@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Copy, Check } from 'lucide-react'
 import { MobileSort, SearchBox, SortColumn } from './Controls'
-import { date } from './data'
+import { ModalityFilter, ModelModalities, matchesModality } from './Modalities'
 
 const labels = {
   opencode_free: 'OpenCode',
@@ -33,6 +33,7 @@ export default function LibraryPage({ data }) {
   const [group, setGroup] = useState('')
   const [source, setSource] = useState('')
   const [tools, setTools] = useState('')
+  const [modality, setModality] = useState('')
   const [sort, setSort] = useState({ key: 'score', asc: false })
   const groupKey = 'free_class'
   const cols = {
@@ -49,6 +50,7 @@ export default function LibraryPage({ data }) {
         (!group || m[groupKey] === group) &&
         (!source || m.source === source) &&
         (!tools || (m.tool_call === true) === (tools === 'yes')) &&
+        matchesModality(m, modality) &&
         ((m.name || '') + ' ' + m.id).toLowerCase().includes(q.trim().toLowerCase()),
     )
     .sort((a, b) => {
@@ -81,6 +83,7 @@ export default function LibraryPage({ data }) {
           <option value="yes">Tool calls</option>
           <option value="no">No confirmed tools</option>
         </select>
+        <ModalityFilter models={data.models} value={modality} onChange={setModality} />
         <span role="status">{rows.length} results</span>
       </div>
       {Date.now() - Date.parse(data.checked_at) > 172800000 && (
@@ -106,6 +109,7 @@ export default function LibraryPage({ data }) {
                 <th scope="row">
                   {m.name || m.id}
                   <code>{m.id}</code>
+                  <ModelModalities modalities={m.modalities} />
                   {m.references?.map((key) => (
                     <a key={key} href={'./?board=' + key + '&q=' + encodeURIComponent(m.name)}>
                       Name match · {key}
@@ -135,6 +139,7 @@ export default function LibraryPage({ data }) {
               setQ('')
               setTools('')
               setSource('')
+              setModality('')
             }}
           >
             Clear filters
