@@ -42,6 +42,7 @@ jobs:
       - name: Refresh benchmark leaderboards
         env:
           AA_API_KEY: ${{ secrets.AA_API_KEY }}
+          AA_PUBLICATION_ALLOWED: ${{ vars.AA_PUBLICATION_ALLOWED }}
           AA_TIER: ${{ vars.AA_TIER }}
         run: python -u scripts/collect_benchmarks.py
       - name: Refresh public model catalogs

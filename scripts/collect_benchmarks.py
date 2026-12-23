@@ -144,8 +144,13 @@ def artificial():
     pro = os.getenv("AA_TIER") == "pro"
     url = "https://artificialanalysis.ai/api/v2/language/models" + ("" if pro else "/free")
     fields = {"intelligence": ("artificial_analysis_intelligence_index", "Intelligence", "index"),
-              "coding": ("artificial_analysis_coding_index", "Coding index", "index"),
-              "agentic": ("artificial_analysis_agentic_index", "Agentic index", "index")}
+              "engineering": ("artificial_analysis_engineering_index", "Engineering", "index"),
+              "finance": ("artificial_analysis_finance_and_accounting_index", "Finance & accounting", "index"),
+              "strategy": ("artificial_analysis_strategy_and_ops_index", "Strategy & operations", "index"),
+              "legal": ("artificial_analysis_legal_index", "Legal", "index"),
+              "health": ("artificial_analysis_healthcare_and_medical_index", "Healthcare", "index"),
+              "economics": ("artificial_analysis_economics_index", "Economics", "index"),
+              "speed": ("mean_output_tokens_per_second", "Output speed", "tokens/s")}
     if pro:
         fields.update({
             "context": ("aa_lcr", "AA-LCR", "%"),
@@ -166,7 +171,8 @@ def artificial():
         for entry in data["data"]:
             row = dict(model=entry["name"], detail=entry["model_creator"]["name"])
             for metric, (field, _, unit) in fields.items():
-                value = number(entry["evaluations"].get(field))
+                block = entry.get("performance_v3") if metric == "speed" else entry["evaluations"]
+                value = number((block or {}).get(field))
                 row[metric] = value * 100 if value is not None and unit == "%" else value
             rows.append(row)
         if not pagination["has_more"]:
@@ -208,6 +214,15 @@ def refresh(cache=CACHE, sources=SOURCES):
             continue
         try:
             feed = load()
+            if key == "aa" and os.getenv("AA_PUBLICATION_ALLOWED") != "true":
+                # A successful API call alone does not grant publication rights.
+                # Do not write scores to the Pages output, Actions cache or logs.
+                version = feed["title"].split(" v")[-1]
+                if not re.fullmatch(r"\d+(?:\.\d+)*", version) or not feed["metrics"]:
+                    raise ValueError("Invalid index response")
+                status[key] = f"v{version} connected · private"
+                print(f"AA API connected, version {version}, fields: {', '.join(feed['metrics'])}")
+                continue
             validate(feed)
             if key in old and old[key]["title"] == feed["title"] and len(feed["rows"]) < len(old[key]["rows"]) / 2:
                 raise ValueError("unexpected loss of coverage")

@@ -53,6 +53,22 @@ class CollectorTests(unittest.TestCase):
             self.assertEqual(feed["rows"][1]["context"], 51)
             self.assertEqual(feed["rows"][1]["gdpval"], 1210)
 
+    @patch.dict(os.environ, {"AA_API_KEY": "fixture", "AA_TIER": "", "AA_PUBLICATION_ALLOWED": "", "GITHUB_STEP_SUMMARY": ""})
+    def test_private_indexes_never_reach_cache(self):
+        payload = {"pagination": {"page": 1, "has_more": False}, "intelligence_index_version": 5.1,
+                   "data": [{"name": "Private model", "model_creator": {"name": "Lab"},
+                             "evaluations": {"artificial_analysis_engineering_index": 0,
+                                             "artificial_analysis_coding_index": None},
+                             "performance_v3": {"mean_output_tokens_per_second": 80}}]}
+        with patch.object(c, "get", return_value=json.dumps(payload)), tempfile.TemporaryDirectory() as folder:
+            feed = c.artificial()
+            self.assertEqual(list(feed["metrics"]), ["engineering", "speed"])
+            root = Path(folder)
+            c.refresh(root, {"one": example, "aa": c.artificial})
+            saved = (root / "benchmarks.json").read_text()
+            self.assertNotIn("Private model", saved)
+            self.assertIn("v5.1 connected", saved)
+
     def test_terminal_preserves_harness(self):
         row = {"metadata": {"model_display": {"label": "A"}, "agent_display": {"label": "CLI"},
                             "model_org": {"label": "Lab"}, "reasoning_effort": "max"},
