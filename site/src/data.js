@@ -53,6 +53,12 @@ export function date(value) {
 }
 
 export const brands = {
+  nemotron: ['nvidia-color', 'NVIDIA'],
+  gemma: ['gemma-color', 'Google'],
+  hy: ['hunyuan-color', 'Tencent'],
+  lfm: ['liquid', 'Liquid AI'],
+  muse: ['meta-color', 'Meta'],
+
   copilot: ['copilot-color', 'GitHub'],
   claude: ['claude-color', 'Anthropic'],
   opus: ['claude-color', 'Anthropic'],
@@ -89,7 +95,10 @@ export function scoreText(feed, key, value) {
   if (!feed) return format(key, value)
   if (value == null) return '—'
   const unit = feed.metrics[key][1]
-  return value.toLocaleString('en-US', { maximumFractionDigits: 3 }) + (unit === '%' ? '%' : '')
+  return (
+    value.toLocaleString('en-US', { maximumFractionDigits: 3 }) +
+    (unit === '%' ? '%' : unit === 'tokens/s' ? ' t/s' : '')
+  )
 }
 
 export function showBar(feed, key) {

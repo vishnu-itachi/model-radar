@@ -73,6 +73,20 @@ export default function Methodology() {
           under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We select the latest
           creative writing subset and round ratings for display.
         </p>
+        <h2>Current Artificial Analysis metrics</h2>
+        <p>
+          The <a href="https://artificialanalysis.ai/data-api/docs">Artificial Analysis API</a> reports the
+          current Intelligence Index version and six separately maintained capability indexes. Engineering
+          measures professional engineering tasks. Use the repository or terminal boards for software
+          development. Speed is the Performance v3 mean output rate.
+        </p>
+        <p>
+          Free models use named benchmark references. We remove provider and free labels, preserve model
+          versions, and display the tested configuration in each expanded row. When Artificial Analysis
+          reports several reasoning settings for the same version, we show the observed range and sort by its
+          lower bound. Other ambiguous matches are omitted. Sort one domain at a time because ratings,
+          percentages and index values use different scales.
+        </p>
         <h2>Archived blend</h2>
         <dl>
           <dt>Coding</dt>
@@ -101,7 +115,7 @@ export default function Methodology() {
           </dd>
         </dl>
         <p>
-          Our data predates{' '}
+          The archived data predates{' '}
           <a href="https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1">
             Index v5.1
           </a>

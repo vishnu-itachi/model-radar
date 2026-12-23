@@ -17,7 +17,9 @@ export default function Compare({ data, feed, boardKey }) {
   const weight = Number(params.get('weight') ?? 60)
   const valid = Number.isInteger(weight) && weight >= 0 && weight <= 100 ? weight : 60
   const models = feed
-    ? measured(feed)
+    ? measured(feed).sort(
+        (a, b) => (b[Object.keys(metrics)[0]] ?? -Infinity) - (a[Object.keys(metrics)[0]] ?? -Infinity),
+      )
     : data.benchmarks.map((m) => withCoding(m, valid)).sort((a, b) => b.coding - a.coding)
   const names = [...new Set([...params.getAll('model'), ...models.map((m) => m.model)])]
     .filter((n) => models.some((m) => m.model === n))

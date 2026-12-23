@@ -17,10 +17,11 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import '@fontsource-variable/dm-sans/index.css'
-import '@fontsource-variable/manrope/index.css'
+import '@fontsource-variable/space-grotesk/index.css'
 import './style.css'
 import { date } from './data'
-import Terrain from './Terrain'
+import Scope from './Scope'
+import Free from './Free'
 import { Boards as Rankings, BoardCompare as Compare } from './Boards'
 
 import LibraryPage from './Library'
@@ -49,8 +50,8 @@ const pages = {
     Boxes,
     'Free models',
     'Free models for T3 Code',
-    'Find coding models with tool support and copy the exact ID.',
-    LibraryPage,
+    'Explore domain scores and get started with OpenCode or OpenRouter.',
+    Free,
   ],
   catalog: [
     Library,
@@ -77,7 +78,7 @@ const pages = {
 const [, , title, subtitle, Content] = pages[page]
 const benchmark = ['index', 'compare', 'methodology'].includes(page)
 
-function Sidebar() {
+function Navigation() {
   const [open, setOpen] = useState(false)
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
   useEffect(() => {
@@ -85,7 +86,8 @@ function Sidebar() {
     localStorage.setItem('theme', dark ? 'dark' : 'light')
   }, [dark])
   return (
-    <aside
+    <div
+      className="navigation wrap"
       onKeyDown={(e) => {
         if (e.key === 'Escape') setOpen(false)
       }}
@@ -126,7 +128,7 @@ function Sidebar() {
           </button>
         </div>
       </nav>
-    </aside>
+    </div>
   )
 }
 
@@ -152,17 +154,19 @@ function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Sidebar />
+      <div className="top">
+        <Navigation />
+      </div>
       <main id="main">
         <header>
-          <Terrain />
+          <Scope />
           <div className="wrap">
             <h1>{title}</h1>
             <p>{subtitle}</p>
             <div className="metadata">
               {stamp && (
                 <span>
-                  <CalendarDays /> {benchmark ? (data?.daily ? 'Refresh attempted' : 'Snapshot') : 'Checked'}{' '}
+                  <CalendarDays /> {benchmark ? (data?.daily ? 'Last check' : 'Snapshot') : 'Checked'}{' '}
                   {date(stamp)}
                 </span>
               )}
@@ -192,7 +196,7 @@ function App() {
               </button>
             </div>
           ) : data || ['providers', 'methodology'].includes(page) ? (
-            <Content data={data} free={page === 'free'} />
+            <Content data={data} />
           ) : (
             <p role="status">Loading results…</p>
           )}

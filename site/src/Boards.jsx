@@ -1,5 +1,15 @@
 import { useState } from 'react'
-import { RefreshCw, Archive } from 'lucide-react'
+import {
+  Terminal,
+  Archive,
+  CodeXml,
+  Workflow,
+  Brain,
+  Eye,
+  Feather,
+  Activity,
+  ExternalLink,
+} from 'lucide-react'
 import Rankings from './Rankings'
 import Compare from './Compare'
 import { date } from './data'
@@ -13,6 +23,15 @@ const sources = {
   arena: 'Creative writing',
   aa: 'Artificial Analysis',
 }
+const icons = {
+  terminal: Terminal,
+  swe: CodeXml,
+  bfcl: Workflow,
+  livebench: Brain,
+  mmmu: Eye,
+  arena: Feather,
+  aa: Activity,
+}
 const descriptions = {
   terminal: 'Agent and reasoning settings are part of each result. Resolution measures completed tasks.',
   swe: 'Full split. Results include the agent and reasoning setting used for each run.',
@@ -22,13 +41,13 @@ const descriptions = {
   mmmu: 'Overall accuracy uses the MMMU-Pro test. Only model entries with published scores are included.',
   arena:
     'Creative writing ratings from Arena’s leaderboard dataset, filtered by category. Ratings measure preference. Vote counts show sample size.',
-  aa: 'Artificial Analysis API results. Only metrics returned by the configured tier are available.',
+  aa: 'Choose a capability to rank by. Output speed uses the Performance v3 mean in tokens per second.',
 }
 
 function BoardPage({ data, compare = false }) {
   const params = new URLSearchParams(location.search)
   const daily = data.daily
-  const options = Object.keys(daily?.boards || {})
+  const options = Object.keys(daily?.boards || {}).sort((a, b) => Number(b === 'aa') - Number(a === 'aa'))
   const requested = params.get('board')
   const legacy = compare && params.has('model') && !requested
   const initial = legacy || requested === 'archive' ? 'archive' : requested || options[0] || 'archive'
@@ -42,18 +61,34 @@ function BoardPage({ data, compare = false }) {
   return (
     <>
       <div className="feeds">
-        <button
-          aria-pressed={key !== 'archive'}
-          onClick={() => change(options[0])}
-          disabled={!options.length}
-        >
-          <RefreshCw />
-          Daily rankings
-        </button>
+        {options.map((id) => {
+          const Icon = icons[id] || Activity
+          return (
+            <button key={id} aria-pressed={id === key} onClick={() => change(id)}>
+              <Icon />
+              {sources[id]}
+            </button>
+          )
+        })}
         <button aria-pressed={key === 'archive'} onClick={() => change('archive')}>
           <Archive />
-          Archived blend
+          Archive
         </button>
+      </div>
+      <div className="board-options">
+        {feed ? (
+          <a className="board-title" href={feed.url} target="_blank" rel="noreferrer">
+            {feed.title}
+            <ExternalLink />
+          </a>
+        ) : (
+          <h2>{key === 'archive' ? 'Archived blend' : 'Source unavailable'}</h2>
+        )}
+        {feed && (
+          <span>
+            {daily.status[key] === 'Updated' ? 'Checked' : 'Using results from'} {date(feed.checked)}
+          </span>
+        )}
         {daily && (
           <details>
             <summary>Source status</summary>
@@ -76,22 +111,6 @@ function BoardPage({ data, compare = false }) {
         </p>
       ) : (
         <>
-          <div className="board-options">
-            <select aria-label="Leaderboard" value={key} onChange={(e) => change(e.target.value)}>
-              {!feed && <option value={key}>Source unavailable</option>}
-              {options.map((id) => (
-                <option key={id} value={id}>
-                  {sources[id]} · {daily.boards[id].title}
-                </option>
-              ))}
-            </select>
-            {feed && <a href={feed.url}>Source</a>}
-            {feed && (
-              <span className={daily.status[key] !== 'Updated' ? 'warning' : ''}>
-                {daily.status[key] === 'Updated' ? 'Checked' : 'Using results from'} {date(feed.checked)}
-              </span>
-            )}
-          </div>
           {feed && (
             <p className="note">
               {descriptions[key]}{' '}
