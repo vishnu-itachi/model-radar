@@ -34,8 +34,33 @@ def load_aa_rows():
                 fc,tb=fnum(r.get('frontiercode_aa_2_pct')),fnum(r.get('terminal_bench_4_pct'))
                 elo=fnum(r.get('briefcase_elo'))
                 comp=round(.6*fc+.4*tb,2) if fc is not None and tb is not None else None
-                rows[norm(r.get('model',''))]={'model':r.get('model'),'coding_composite':comp,'briefcase_elo':elo,'source_url':r.get('source_url') or ''}
+                rows[norm(r.get('model',''))]={
+                    'model':r.get('model'), 'coding_composite':comp, 'briefcase_elo':elo,
+                    'frontiercode':fc, 'terminal_bench':tb,
+                    'intelligence':fnum(r.get('artificial_analysis_intelligence_v5')),
+                    'automation':fnum(r.get('automationbench_pct')),
+                    'source_url':r.get('source_url') or ''
+                }
     return rows
+
+def benchmark_rows(aa_rows):
+    """Include extra tested configurations without attaching results to free routes."""
+    results = aa_rows.copy()
+    path = ROOT/'data'/f'aa_free_variant_comparables_{AA_AS_OF}.csv'
+    if path.exists():
+        with path.open(newline='') as f:
+            for r in csv.DictReader(f):
+                key = norm(r['aa_variant'])
+                if not key or key in results:
+                    continue
+                fc, tb = fnum(r['frontiercode_aa_2_pct']), fnum(r['terminal_bench_4_pct'])
+                results[key] = {
+                    'model': r['aa_variant'], 'frontiercode': fc, 'terminal_bench': tb,
+                    'coding_composite': round(.6*fc+.4*tb, 2) if None not in (fc, tb) else None,
+                    'intelligence': fnum(r['intelligence_v5']), 'briefcase_elo': fnum(r['briefcase_elo']),
+                    'automation': None, 'source_url': r['source_url']
+                }
+    return list(results.values())
 
 def load_aliases(aa_rows):
     """Hand-curated catalog-variant -> AA-row matches (from the comparables CSV)."""
@@ -53,7 +78,7 @@ def match_evidence(name,model_id,aa_rows,aliases):
     base=norm(name) or norm(model_id.rsplit('/',1)[-1])
     for cand in (base,re.sub(r'free$','',base)):
         row=aliases.get(cand) or aa_rows.get(cand)
-        if row: return row,'exact-name match'
+        if row: return row,'name reference only'
     return None,''
 
 def evidence_score(row):
@@ -105,7 +130,7 @@ def pick_why(m):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--input',default=None,help='catalog snapshot JSON (defaults to latest, then dated snapshot)')
-    ap.add_argument('--out',default='site',help='site output directory')
+    ap.add_argument('--out',default='public',help='site output directory')
     args=ap.parse_args()
     src=pathlib.Path(args.input) if args.input else ROOT/'data'/'free-models-latest.json'
     if not args.input and not src.exists(): src=ROOT/'data'/f'free-models-{AA_AS_OF}.json'
@@ -143,7 +168,18 @@ def main():
       'top':top,
       'categories':{'coding':coding,'knowledge':know,'long_context':ctxb,'ready':ready}}
     class_counts={c:sum(1 for m in models if m['free_class']==c) for c in CLASS_LABEL}
+    daily_path = ROOT/'data'/'daily'/'benchmarks.json'
+    daily = json.loads(daily_path.read_text()) if daily_path.exists() else None
+    references = {}
+    if daily:
+        for source, feed in daily['boards'].items():
+            for row in feed['rows']:
+                references.setdefault(row['model'].casefold(), set()).add(source)
+        for m in models:
+            # Only link exact display names. Keep route scores independent.
+            m['references'] = sorted(references.get((m.get('name') or '').casefold(), set()))
     payload={
+      'daily':daily,
       'checked_at':snapshot.get('checked_at'),
       'built_at':dt.datetime.now(dt.timezone.utc).isoformat(),
       'sources':snapshot.get('sources',{}),
@@ -161,6 +197,7 @@ def main():
                  'Context (20%): log scale from 8k to 1M tokens. Tools (15%): advertised tool calling. Visibility (10%): present in the local OpenCode scan of this snapshot.',
                  'Matches are exact-name or hand-curated from the comparables CSV; no substitution between paid Max/Pro variants and free aliases.']},
       'aa_as_of':AA_AS_OF,
+      'benchmarks':benchmark_rows(aa_rows),
       'aa_rankings':{
         'coding':sorted((r for r in aa_rows.values() if r.get('coding_composite') is not None),key=lambda r:r['coding_composite'],reverse=True),
         'knowledge_work':sorted((r for r in aa_rows.values() if r.get('briefcase_elo')),key=lambda r:r['briefcase_elo'],reverse=True)}}
@@ -173,6 +210,7 @@ def main():
                 'id': m['id'],
                 'name': m.get('name') or m['id'],
                 'route': m['t3_route'],
+                'references': m.get('references', []),
                 'context': m.get('context'),
                 'date': m.get('listed_date') if m['t3_route'] == 'openrouter' else m.get('release_date'),
             }

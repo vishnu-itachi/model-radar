@@ -1,157 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1edfc">
-  <meta name="description" content="Find the latest $0 coding models for T3 Code, with exact OpenCode model IDs and setup instructions.">
-  <title>Model Radar — Free models for T3 Code</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Instrument+Sans:wght@400..700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./radar.css">
-  <script src="./radar.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#models">Skip to models</a>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="./" aria-current="page"><span class="brand-mark" aria-hidden="true"></span>Model Radar</a>
-      <nav aria-label="Main">
-        <a href="#models">Models</a>
-        <a href="./providers.html">Providers</a>
-        <a class="nav-catalog" href="./catalog.html">Full catalog</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="hero" aria-labelledby="title">
-      <div class="hero-copy">
-        <p class="scan-line"><span id="scan-status" role="status">Loading catalog…</span></p>
-        <h1 id="title">Free models<br>for T3 Code</h1>
-        <p class="intro">Browse hosted coding models with $0 token pricing and support for tool calls.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#models">Browse models <span class="down-icon" aria-hidden="true"></span></a>
-          <a class="setup-link" href="#setup">Set up T3 Code</a>
-        </div>
-      </div>
-
-      <div class="receiver">
-        <figure class="radar">
-          <div class="scope" aria-hidden="true">
-            <span class="scope-center"></span>
-            <div id="signals"></div>
-          </div>
-          <figcaption class="radar-key">
-            <p class="key-title">Latest scan</p>
-            <div class="key-routes">
-              <button class="route-filter" type="button" data-route="opencode" disabled>
-                <span class="provider-dot opencode" aria-hidden="true"></span>
-                <span>OpenCode</span>
-                <strong id="opencode-count">—</strong>
-              </button>
-              <button class="route-filter" type="button" data-route="openrouter" disabled>
-                <span class="provider-dot openrouter" aria-hidden="true"></span>
-                <span>OpenRouter</span>
-                <strong id="openrouter-count">—</strong>
-              </button>
-            </div>
-            <p class="key-caption">Newer entries are closer to the center.</p>
-          </figcaption>
-        </figure>
-        <aside class="spotlight" id="spotlight" aria-label="Newest OpenCode release" hidden>
-          <div class="spotlight-main">
-            <p class="spotlight-label">Newest from OpenCode</p>
-            <h2 id="spotlight-name"></h2>
-            <code id="spotlight-id"></code>
-          </div>
-          <button class="copy spotlight-copy" id="spotlight-copy" type="button">Copy ID</button>
-        </aside>
-      </div>
-    </section>
-
-    <section class="catalog" id="models" aria-labelledby="catalog-title" tabindex="-1">
-      <div class="section-heading">
-        <h2 id="catalog-title">Available models</h2>
-        <p id="result-count" class="count" role="status"></p>
-      </div>
-      <p id="catalog-notice" class="notice" role="status" hidden></p>
-      <div class="catalog-panel">
-        <div id="filters" class="toolbar" hidden>
-          <label class="search-control">
-            <span class="sr-only">Search models</span>
-            <span class="search-icon" aria-hidden="true"></span>
-            <input id="search" type="search" placeholder="Search names or model IDs">
-          </label>
-          <label class="select-control">
-            <span class="sr-only">Provider</span>
-            <select id="route">
-              <option value="">All providers</option>
-              <option value="opencode">OpenCode</option>
-              <option value="openrouter">OpenRouter</option>
-            </select>
-          </label>
-          <label class="select-control">
-            <span class="sr-only">Sort models</span>
-            <select id="sort">
-              <option value="newest">Newest first</option>
-              <option value="context">Largest context</option>
-              <option value="name">Name A–Z</option>
-            </select>
-          </label>
-        </div>
-        <div id="column-labels" class="model-grid column-labels" aria-hidden="true" hidden>
-          <span>Model</span><span>Provider</span><span>Context window</span><span>Release / listing date</span><span></span>
-        </div>
-        <ul id="model-list" class="model-list" role="list" aria-label="Free model listings" hidden></ul>
-        <p id="empty" class="empty-state" role="status">Loading the model catalog…</p>
-        <button id="clear" class="copy clear" type="button" hidden>Clear filters</button>
-        <noscript><p class="empty-state">Enable JavaScript to browse and copy model IDs.</p></noscript>
-      </div>
-      <p class="catalog-footnote">Free routes can rotate or hit rate limits. A catalog listing doesn’t verify your account’s quota.</p>
-      <p id="copy-status" class="sr-only" role="status"></p>
-    </section>
-
-    <section class="setup" id="setup" aria-labelledby="setup-title">
-      <div class="setup-intro">
-        <h2 id="setup-title">Set up T3 Code</h2>
-        <p>The live shortlist uses T3 Code’s built-in OpenCode provider.</p>
-        <a href="https://github.com/pingdotgg/t3code/blob/main/docs/user/providers-opencode.md">Read the T3 Code guide</a>
-      </div>
-      <div class="setup-routes">
-        <article>
-          <h3><span class="provider-dot opencode" aria-hidden="true"></span>OpenCode</h3>
-          <p>Install OpenCode on the machine running your T3 Code environment. In T3 Code, go to <strong>Settings → Providers</strong> and enable <strong>OpenCode</strong>. Select the matching free model in the composer.</p>
-          <a href="https://opencode.ai/docs/console/models/#free-models">OpenCode free-model terms</a>
-        </article>
-        <article>
-          <h3><span class="provider-dot openrouter" aria-hidden="true"></span>OpenRouter</h3>
-          <p>With OpenCode enabled, run <code>opencode auth login</code> on that machine. Choose <strong>OpenRouter</strong> and add your API key. Refresh the provider in T3 Code, then choose the exact <code>:free</code> variant.</p>
-          <a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter free-tier limits</a>
-        </article>
-        <p class="setup-tip">Don’t see the model? Refresh the provider status and compare the ID with <code>opencode models</code>.</p>
-      </div>
-    </section>
-
-    <section class="guide-links" aria-labelledby="guide-links-title">
-      <h2 id="guide-links-title">Other ways to use T3 Code</h2>
-      <div>
-        <article>
-          <h3><a href="./providers.html#agents">Connect another provider</a></h3>
-          <p>Compare Antigravity, Kiro, Copilot over ACP, and other routes by setup and free allowance.</p>
-        </article>
-        <article>
-          <h3><a href="./providers.html#router">Set up automatic failover</a></h3>
-          <p>Get the local router configs to switch models when OpenRouter hits a quota or a prompt exceeds the context window.</p>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="wrap footer">
-    <p>Catalogs checked daily: <a href="https://opencode.ai/docs/console/api/models/#inference-model-lists">OpenCode</a> and <a href="https://openrouter.ai/docs/api/api-reference/models/list">OpenRouter</a>.</p>
-    <a href="https://github.com/vishnu-itachi/model-radar">Source on GitHub</a>
-  </footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Compare AI models by task, inspect benchmark sources and find free coding models for T3 Code."
+    />
+    <link rel="icon" href="./icons/radar.svg" />
+    <title>Model rankings | Model Radar</title>
+  </head>
+  <body>
+    <div id="root" data-page="index"></div>
+    <noscript>Enable JavaScript to use Model Radar.</noscript>
+    <script type="module" src="./src/main.jsx"></script>
+  </body>
 </html>

@@ -3,3 +3,7 @@ data/aa-free-latest.json
 __pycache__/
 *.py[cod]
 site/data/
+node_modules/
+dist/
+public/data/
+data/daily/

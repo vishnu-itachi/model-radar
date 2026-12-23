@@ -28,17 +28,41 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: '3.12'
+          python-version: '3.13'
+      - name: Install benchmark reader
+        run: python -m pip install --only-binary=:all: -r scripts/requirements.txt
+      - name: Restore previous benchmark results
+        uses: actions/cache/restore@v4
+        with:
+          path: data/daily
+          key: benchmarks-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: benchmarks-v1-
+      - name: Test collectors
+        run: python -m unittest discover -s tests
+      - name: Refresh benchmark leaderboards
+        env:
+          AA_API_KEY: ${{ secrets.AA_API_KEY }}
+          AA_TIER: ${{ vars.AA_TIER }}
+        run: python -u scripts/collect_benchmarks.py
       - name: Refresh public model catalogs
         run: python scripts/free_model_tracker.py --skip-local --state data/free-models-latest.json
-      - name: Build dashboard data
-        run: python scripts/build_site.py --input data/free-models-latest.json --out site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/cache/save@v4
+        with:
+          path: data/daily
+          key: benchmarks-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
